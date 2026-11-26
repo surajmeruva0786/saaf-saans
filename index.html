@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saaf Saans – Urban Air Quality Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-leaf">🌿</span>
+      <div>
+        <span class="logo-title">Saaf Saans</span>
+        <span class="logo-sub">Urban Air Quality Assistant</span>
+      </div>
+    </div>
+    <div class="header-aqi" id="headerAqi" style="display:none">
+      <span class="header-aqi-label">Live AQI</span>
+      <span class="header-aqi-value" id="headerAqiValue">—</span>
+    </div>
+  </div>
+</header>
+
+<!-- ===== MAIN ===== -->
+<main class="main">
+
+  <!-- ONBOARDING PANEL -->
+  <section class="panel onboarding-panel" id="onboardingPanel">
+    <div class="onboarding-hero">
+      <div class="hero-icon">🌫️</div>
+      <h1 class="hero-title">Breathe Smarter Today</h1>
+      <p class="hero-sub">Get hyper-localized air quality guidance, low-emission routines, and indoor air hacks — crafted for your family and neighbourhood.</p>
+    </div>
+
+    <form class="intake-form" id="intakeForm">
+
+      <!-- Step 1: Location -->
+      <div class="form-step active" id="step1">
+        <div class="step-header">
+          <span class="step-badge">1 of 3</span>
+          <h2 class="step-title">📍 Your Location</h2>
+        </div>
+        <div class="form-group">
+          <label for="cityInput">City / Neighbourhood</label>
+          <div class="input-row">
+            <input type="text" id="cityInput" placeholder="e.g. Rohini, Delhi" autocomplete="off" />
+            <button type="button" class="btn-detect" id="detectBtn" title="Auto-detect location">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="9" opacity=".25"/></svg>
+            </button>
+          </div>
+          <span class="field-hint">We use this to pull localised AQI & weather data</span>
+        </div>
+        <button type="button" class="btn-next" onclick="nextStep(1)">Next →</button>
+      </div>
+
+      <!-- Step 2: Household -->
+      <div class="form-step" id="step2">
+        <div class="step-header">
+          <span class="step-badge">2 of 3</span>
+          <h2 class="step-title">👨‍👩‍👧 Your Household</h2>
+        </div>
+        <div class="form-group">
+          <label>Who lives with you? <span class="label-hint">(Select all that apply)</span></label>
+          <div class="chip-grid">
+            <label class="chip"><input type="checkbox" name="household" value="children" /><span>👶 Children</span></label>
+            <label class="chip"><input type="checkbox" name="household" value="elderly" /><span>👴 Elderly</span></label>
+            <label class="chip"><input type="checkbox" name="household" value="asthma" /><span>🫁 Asthma / Respiratory</span></label>
+            <label class="chip"><input type="checkbox" name="household" value="pregnant" /><span>🤰 Pregnant</span></label>
+            <label class="chip"><input type="checkbox" name="household" value="pets" /><span>🐾 Pets</span></label>
+            <label class="chip"><input type="checkbox" name="household" value="healthy_adults" /><span>🧑 Healthy Adults only</span></label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="householdSize">Household size</label>
+          <div class="stepper" id="householdSizeStepper">
+            <button type="button" class="stepper-btn" onclick="adjustStepper(-1)">−</button>
+            <span class="stepper-val" id="stepperVal">3</span>
+            <button type="button" class="stepper-btn" onclick="adjustStepper(1)">+</button>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-back" onclick="prevStep(2)">← Back</button>
+          <button type="button" class="btn-next" onclick="nextStep(2)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Lifestyle -->
+      <div class="form-step" id="step3">
+        <div class="step-header">
+          <span class="step-badge">3 of 3</span>
+          <h2 class="step-title">🚶 Your Daily Routine</h2>
+        </div>
+        <div class="form-group">
+          <label>Primary commute mode</label>
+          <div class="chip-grid">
+            <label class="chip"><input type="radio" name="commute" value="personal_car" /><span>🚗 Personal Car</span></label>
+            <label class="chip"><input type="radio" name="commute" value="two_wheeler" /><span>🏍️ Two-Wheeler</span></label>
+            <label class="chip"><input type="radio" name="commute" value="public_transit" /><span>🚌 Public Transit</span></label>
+            <label class="chip"><input type="radio" name="commute" value="cycle" /><span>🚲 Cycle</span></label>
+            <label class="chip"><input type="radio" name="commute" value="walk" /><span>🚶 Walk</span></label>
+            <label class="chip"><input type="radio" name="commute" value="wfh" /><span>🏠 Work From Home</span></label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="commuteDistance">One-way commute distance (km)</label>
+          <input type="number" id="commuteDistance" min="0" max="100" placeholder="e.g. 12" />
+        </div>
+        <div class="form-group">
+          <label>When do you usually step outside?</label>
+          <div class="chip-grid">
+            <label class="chip"><input type="checkbox" name="outdoorTime" value="early_morning" /><span>🌅 Early Morning (5–8am)</span></label>
+            <label class="chip"><input type="checkbox" name="outdoorTime" value="morning_rush" /><span>☀️ Morning Rush (8–10am)</span></label>
+            <label class="chip"><input type="checkbox" name="outdoorTime" value="midday" /><span>🌤️ Midday</span></label>
+            <label class="chip"><input type="checkbox" name="outdoorTime" value="evening" /><span>🌆 Evening (5–8pm)</span></label>
+            <label class="chip"><input type="checkbox" name="outdoorTime" value="night" /><span>🌙 Night</span></label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Cooking fuel at home</label>
+          <div class="chip-grid">
+            <label class="chip"><input type="radio" name="cookingFuel" value="lpg" /><span>🔥 LPG / Piped Gas</span></label>
+            <label class="chip"><input type="radio" name="cookingFuel" value="electric" /><span>⚡ Electric / Induction</span></label>
+            <label class="chip"><input type="radio" name="cookingFuel" value="biomass" /><span>🪵 Biomass / Wood</span></label>
+            <label class="chip"><input type="radio" name="cookingFuel" value="kerosene" /><span>🛢️ Kerosene</span></label>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-back" onclick="prevStep(3)">← Back</button>
+          <button type="button" class="btn-submit" id="analyzeBtn" onclick="analyzeAirQuality()">
+            <span>🔍 Analyze My Air Quality</span>
+          </button>
+        </div>
+      </div>
+
+    </form>
+  </section>
+
+  <!-- LOADING STATE -->
+  <section class="panel loading-panel" id="loadingPanel" style="display:none">
+    <div class="loading-inner">
+      <div class="breathing-ring">
+        <div class="ring ring1"></div>
+        <div class="ring ring2"></div>
+        <div class="ring ring3"></div>
+        <span class="ring-icon">🌿</span>
+      </div>
+      <h2 class="loading-title">Analysing your air…</h2>
+      <div class="loading-steps">
+        <div class="load-step active" id="ls1">📡 Fetching local AQI data</div>
+        <div class="load-step" id="ls2">🧠 Running AI analysis</div>
+        <div class="load-step" id="ls3">📋 Building your action plan</div>
+        <div class="load-step" id="ls4">📊 Calculating your impact</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS PANEL -->
+  <section class="panel results-panel" id="resultsPanel" style="display:none">
+
+    <!-- Risk Header -->
+    <div class="risk-header" id="riskHeader">
+      <div class="risk-left">
+        <div class="risk-label">Current Risk</div>
+        <div class="risk-level" id="riskLevel">—</div>
+        <div class="risk-location" id="riskLocation">—</div>
+      </div>
+      <div class="risk-right">
+        <div class="aqi-gauge" id="aqiGauge">
+          <svg viewBox="0 0 120 70" class="gauge-svg">
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#22c55e"/>
+                <stop offset="20%" style="stop-color:#84cc16"/>
+                <stop offset="40%" style="stop-color:#eab308"/>
+                <stop offset="60%" style="stop-color:#f97316"/>
+                <stop offset="80%" style="stop-color:#ef4444"/>
+                <stop offset="100%" style="stop-color:#7c3aed"/>
+              </linearGradient>
+            </defs>
+            <path d="M10,65 A55,55 0 0,1 110,65" fill="none" stroke="url(#gaugeGrad)" stroke-width="10" stroke-linecap="round"/>
+            <line id="gaugeLine" x1="60" y1="65" x2="60" y2="20" stroke="white" stroke-width="2.5" stroke-linecap="round" transform="rotate(0,60,65)"/>
+            <circle cx="60" cy="65" r="4" fill="white"/>
+          </svg>
+          <div class="gauge-value" id="gaugeValue">—</div>
+          <div class="gauge-label">AQI</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pollutant Bars -->
+    <div class="pollutant-cards" id="pollutantCards"></div>
+
+    <!-- Tab Navigation -->
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('today')">📋 Today's Plan</button>
+      <button class="tab" onclick="showTab('indoor')">🏠 Indoor Hacks</button>
+      <button class="tab" onclick="showTab('impact')">📊 Your Impact</button>
+    </div>
+
+    <!-- Tab Contents -->
+    <div class="tab-content" id="todayTab">
+      <div class="ai-output" id="todayOutput"></div>
+    </div>
+    <div class="tab-content hidden" id="indoorTab">
+      <div class="ai-output" id="indoorOutput"></div>
+    </div>
+    <div class="tab-content hidden" id="impactTab">
+      <div class="ai-output" id="impactOutput"></div>
+      <div class="impact-visual" id="impactVisual"></div>
+    </div>
+
+    <!-- Chat Follow-up -->
+    <div class="chat-section">
+      <div class="chat-header">
+        <span>💬 Ask a Follow-up Question</span>
+      </div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="e.g. Can my kids go to the park today?" onkeydown="if(event.key==='Enter') sendChat()" />
+        <button class="btn-send" onclick="sendChat()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Reset -->
+    <div class="reset-row">
+      <button class="btn-reset" onclick="resetApp()">🔄 Start Over</button>
+    </div>
+
+  </section>
+
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <p>🌱 Saaf Saans — Breathing Smarter Together &nbsp;|&nbsp; AQI data simulated for demo &nbsp;|&nbsp; Powered by Gemini AI</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
